@@ -1,0 +1,1 @@
+This repository contains a few Terraform templates for the integration of Microsoft Sentinel with SAP.

@@ -35,7 +35,8 @@ This script reads the following data from the `.env` file. Example:
 GLOBAL_ACCOUNT_SUBDOMAIN="your-BTP-global-subaccount"
 BTP_USERNAME="user@example.com"
 BTP_PASSWORD="secret"
-FILE_PATH="output.json"
+FILE_PATH="output-file-path.json"
+BTP_CLI_PATH="./btp.exe"
 ```
 
 **Example Output**:
@@ -45,7 +46,7 @@ FILE_PATH="output.json"
     {
       "subaccount_id": "12345",
       "subaccount_name": "trial",
-      "subaccount_subdomain": "a5bbc824trial",
+      "subaccount_subdomain": "abc123trial",
       "auditlog_service_instance_name": "auditlog-instance",
       "auditlog_service_instance_id": "abcd",
       "auditlog_service_binding_name": "auditlog-sentinel-binding",
@@ -89,7 +90,7 @@ WORKSPACE_NAME="Log-Analytics-Workspace"
 LOCATION="Azure-Region"
 DATA_COLLECTION_ENDPOINT="DCE-Endpoint-URL"
 DATA_COLLECTION_RULE_IMMUTABLE_ID="DCR-ID"
-FILE_PATH="input-file-path"
+FILE_PATH="input-file-path.json"
 SUB_ACC_PREFIX="naming-convention"
 ```
 
@@ -115,7 +116,7 @@ This script reads the following data from the `.env` file. Example:
 SUBSCRIPTION_ID="Azure-Subscription-ID"
 RESOURCE_GROUP="Azure-Resource-Group"
 WORKSPACE_NAME="Log-Analytics-Workspace"
-FILE_PATH="input-file-path"
+FILE_PATH="input-file-path.json"
 SUB_ACC_PREFIX="naming-convention"
 ```
 

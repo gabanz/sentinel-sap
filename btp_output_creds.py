@@ -17,9 +17,6 @@ FILE_PATH = os.getenv("FILE_PATH")
 
 # Define boilterplate output template
 output = {
-    "globalaccount_subdomain": GLOBAL_ACCOUNT_SUBDOMAIN,
-    "btp_username": BTP_USERNAME,
-    "btp_password": BTP_PASSWORD,
     "subaccounts": []
 }
 

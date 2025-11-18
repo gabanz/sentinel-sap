@@ -1,10 +1,10 @@
 # Microsoft Sentinel for SAP Integration Scripts
 
-This repository contains Python scripts to automate the integration between **SAP BTP** and **Microsoft Sentinel**. These scripts help you:
+This repository contains Python scripts to automate the integration between **SAP BTP** and **Microsoft Sentinel**. These scripts help to:
 
-- Extract Audit Log credentials from SAP BTP subaccounts.
-- Create Microsoft Sentinel data connectors for SAP BTP subaccounts.
-- Delete Microsoft Sentinel data connectors in bulk.
+- Extract Audit Log Management Service credentials from SAP BTP subaccounts.
+- Add SAP BTP subaccounts in the Microsoft Sentinel data connector.
+- Delete SAP BTP subaccounts from the Microsoft Sentinel data connector.
 
 ---
 
@@ -12,7 +12,7 @@ This repository contains Python scripts to automate the integration between **SA
 
 ### 1. `btp_output_creds.py`
 **Purpose**:  
-Fetch Audit Log Management service instance details, service binding details, and credentials for all SAP BTP subaccounts in a global account.
+This is a read-only script which fetches existing Audit Log Management service instance details, service binding details, and credentials for all SAP BTP subaccounts in a global account.
 This script is generally run by the administrator of the SAP BTP global account.
 
 **Key Features**:
@@ -21,25 +21,21 @@ This script is generally run by the administrator of the SAP BTP global account.
   - List all subaccounts.
   - Check if Audit Log service instance and binding exist.
   - Retrieve binding credentials.
-- Outputs a JSON file with:
-  - `subaccount_id`, `subaccount_name`, `subaccount_subdomain`
-  - `auditlog_service_instance_id`, `auditlog_service_instance_name`
-  - `auditlog_service_binding_id`, `auditlog_service_binding_name`
-  - `auditlog_service_credentials`
 
 **Environment Variables**:
 
-This script reads the following data from the `.env` file. Example:
+This script reads the following data from the `.env` file:
 
 ```
 GLOBAL_ACCOUNT_SUBDOMAIN="your-BTP-global-subaccount"
 BTP_USERNAME="user@example.com"
 BTP_PASSWORD="secret"
 FILE_PATH="output-file-path.json"
-BTP_CLI_PATH="./btp.exe"
+BTP_CLI_PATH="path-to/btp.exe"
 ```
 
 **Example Output**:
+
 ```json
 {
   "subaccounts": [
@@ -75,13 +71,13 @@ This script is generally run by the security engineer who manages Microsoft Sent
 
 - Authenticates to Azure using `DefaultAzureCredential`.
 - Reads subaccount details and credentials from input JSON.
-- Creates Sentinel connectors via Azure REST API:
+- Configures Sentinel connector for each BTP subaccounts by sending PUT request to the Azure REST API.
 - Configures OAuth2 authentication and Audit Log API endpoint for each BTP subaccounts.
 - Skips subaccounts with missing credentials.
 
 **Environment Variables**:
 
-This script reads the following data from the `.env` file. Example:
+This script reads the following data from the `.env` file:
 
 ```
 SUBSCRIPTION_ID="Azure-Subscription-ID"
@@ -96,10 +92,10 @@ SUB_ACC_PREFIX="naming-convention"
 
 ---
 
-### 3. sentinel_delete_btp_subaccounts.py
+### 3. `sentinel_delete_btp_subaccounts.py`
 
 **Purpose**:
-Delete multiple SAP BTP subaccounts from the Microsoft Sentinel data connector.
+Delete multiple SAP BTP subaccounts from the Microsoft Sentinel data connector by the subaccount names.
 This script is generally run by the security engineer who manages Microsoft Sentinel integrations.
 
 **Key Features**:
@@ -110,7 +106,7 @@ This script is generally run by the security engineer who manages Microsoft Sent
 
 **Environment Variables**:
 
-This script reads the following data from the `.env` file. Example:
+This script reads the following data from the `.env` file:
 
 ```
 SUBSCRIPTION_ID="Azure-Subscription-ID"
@@ -128,11 +124,13 @@ Python 3.8+
 
 Install dependencies:
 
-```Shell
+```shell
 pip install -r requirements.txt
 ```
 
-Configure environment variables in .env file:
+Download [BTP CLI](https://help.sap.com/docs/btp/sap-business-technology-platform/download-and-start-using-btp-cli-client).
+
+Configure environment variables in `.env` file.
 
 ---
 
@@ -140,7 +138,7 @@ Configure environment variables in .env file:
 
 Step 1: Extract BTP Credentials
 
-```Shell
+```shell
 python btp_output_creds.py
 ```
 
@@ -148,13 +146,13 @@ Generates a json with subaccount details and credentials.
 
 Step 2: Add Connectors to Sentinel
 
-```Shell
+```shell
 python sentinel_add_btp_subaccounts.py
 ```
 
 Step 3: Delete Connectors from Sentinel
 
-```Shell
+```shell
 python sentinel_delete_btp_subaccounts.py
 ```
 
@@ -162,6 +160,6 @@ python sentinel_delete_btp_subaccounts.py
 
 ## ✅ Notes
 
-Ensure SAP BTP CLI is installed and accessible.
-Azure credentials must have sufficient permission to manage Microsoft Sentinel data connector (e.g. Sentinel Contributor role).
-Scripts are idempotent: existing connectors will be updated or skipped.
+- Ensure SAP BTP CLI is installed and accessible.
+- Azure credentials must have sufficient permission to manage Microsoft Sentinel data connector (e.g. Sentinel Contributor role).
+- Scripts are idempotent: existing connectors will be updated or skipped.

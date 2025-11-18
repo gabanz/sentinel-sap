@@ -1,4 +1,4 @@
-# btp_output_creds
+# BTP_Output_Creds
 
 This Terraform template will output the credentials of Audit Log Management Service for specific SAP BTP Sub-accounts.
 
@@ -27,15 +27,6 @@ It also ensures that the **Audit Log Management service** is enabled for specifi
 
 Add a `terraform.tfvars.json` which includes the following information:
 
-| Variable                  | Description                          |
-|---------------------------|--------------------------------------|
-| `globalaccount_subdomain`| Global account subdomain            |
-| `btp_username`           | SAP BTP username                   |
-| `btp_password`           | SAP BTP password                   |
-| `subaccounts`            | List of subaccounts with `id` and `name` |
-
-Example:
-
 ```json
 {
   "globalaccount_subdomain": "my-global-account",
@@ -60,19 +51,19 @@ Example:
 
 Initialize Terraform:
 
-```Shell
+```shell
 terraform init
 ```
 
 Review the plan:
 
-```Shell
+```shell
 terraform plan -out plan.out
 ```
 
 Apply the configuration:
 
-```Shell
+```shell
 terraform apply plan.out
 ```
 
@@ -80,9 +71,15 @@ terraform apply plan.out
 
 ## ✅ Output Format
 
+To view the output in JSON:
+
+```shell
+terraform output -json auditlog_details | jq .
+```
+
 The output schema is structured like this:
 
-```JSON
+```json
 {
   "subaccounts": [
     {
@@ -106,15 +103,9 @@ The output schema is structured like this:
 }
 ```
 
-To view the output in JSON:
-
-```Shell
-terraform output -json auditlog_details | jq .
-```
-
 ---
 
 ## ✅ Notes
 
-Credentials are marked as sensitive in Terraform.
-Ensure you have proper permissions to create service instances and bindings in each subaccount.
+- Credentials are marked as sensitive in Terraform.
+- Ensure you have proper permissions to create service instances and bindings in each subaccount.

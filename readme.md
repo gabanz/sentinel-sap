@@ -125,6 +125,7 @@ AUDITLOG_SERVICE_BINDING_PREFIX="auditlog-sentinel"
         "auditlog-sentinel-202411191315"
       ]
     }
+  ]
 }
 ```
 

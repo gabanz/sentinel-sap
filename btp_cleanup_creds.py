@@ -44,7 +44,7 @@ if not subs or "value" not in subs:
 for i, sub in enumerate(subs["value"], start=1):
     sub_id = sub["guid"]
     sub_name = sub.get("displayName", f"sub{i}")
-    print(f"➡️  Processing subaccount: {sub_name} ({sub_id})")
+    print(f"\n➡️  Processing subaccount: {sub_name} ({sub_id})")
 
     # Find Audit Log Management instance
     instances = run_btp(["list", "services/instance", "--subaccount", sub_id])

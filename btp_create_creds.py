@@ -15,6 +15,7 @@ AUDITLOG_SERVICE_OFFERING_ID = "d25840ed-e607-43cc-8dea-5c5e25ce6135"
 AUDITLOG_SERVICE_OFFERING_NAME = "auditlog-management"
 AUDITLOG_SERVICE_PLAN = "default"
 AUDITLOG_SERVICE_INSTANCE = os.getenv("AUDITLOG_SERVICE_INSTANCE")
+AUDITLOG_SERVICE_BINDING_PREFIX = os.getenv("AUDITLOG_SERVICE_BINDING_PREFIX")
 BTP_CLI_PATH = os.getenv("BTP_CLI_PATH")
 FILE_PATH = os.getenv("FILE_PATH", "output.json")
 
@@ -79,10 +80,6 @@ for i, sub in enumerate(subs["value"], start=1):
             except subprocess.CalledProcessError:
                 continue
 
-    if not auditlog_service_instance_id:
-        print("⚠️   No Audit Log Management instance found. Skipping.")
-        continue
-
     # OPTIONAL: Create instance if not found
     # Uncomment the following block if we want to auto-create the service instance when missing
     """   
@@ -100,17 +97,24 @@ for i, sub in enumerate(subs["value"], start=1):
         print(f"✅ Created Audit Log Management instance: {auditlog_service_instance_name}")
     """
 
-    # Create binding with timestamp suffix
-    auditlog_service_binding_name = f"auditlog-sentinel-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}"
+    if not auditlog_service_instance_id:
+        print("⚠️   No Audit Log Management instance found. Skipping.")
+        continue
+
+     # Create binding with timestamp suffix
+    auditlog_service_binding_name = f"{AUDITLOG_SERVICE_BINDING_PREFIX}-{datetime.now(UTC).strftime('%Y%m%d%H%M')}"
     print(f"➕ Creating service binding: {auditlog_service_binding_name}")
     create_binding = run_btp(["create", "services/binding", "--subaccount", sub_id, "--service-instance", auditlog_service_instance_id, "--name", auditlog_service_binding_name])
     auditlog_service_binding_id = create_binding.get("id")
 
-    # Output service binding credentials
-    if auditlog_service_binding_id:
-        binding_data = run_btp(["get", "services/binding", "--subaccount", sub_id, "--id", auditlog_service_binding_id])
-        credentials = binding_data.get("credentials", {})
-        print(f"✅ Service binding created and credentials fetched.")
+    if not auditlog_service_binding_id:
+        print("❌ Failed to create new binding.")
+        continue
+
+    # Get service binding credentials
+    binding_data = run_btp(["get", "services/binding", "--subaccount", sub_id, "--id", auditlog_service_binding_id])
+    credentials = binding_data.get("credentials", {})
+    print(f"✅ Service binding created and credentials fetched.")
 
     # Append to output
     output["subaccounts"].append({

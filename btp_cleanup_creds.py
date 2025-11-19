@@ -12,6 +12,7 @@ BTP_USERNAME = os.getenv("BTP_USERNAME")
 BTP_PASSWORD = os.getenv("BTP_PASSWORD")
 BTP_LOGIN_URL = "https://cli.btp.cloud.sap"
 AUDITLOG_SERVICE_OFFERING_ID = "d25840ed-e607-43cc-8dea-5c5e25ce6135"
+AUDITLOG_SERVICE_BINDING_PREFIX = os.getenv("AUDITLOG_SERVICE_BINDING_PREFIX")
 BTP_CLI_PATH = os.getenv("BTP_CLI_PATH")
 FILE_PATH = os.getenv("FILE_PATH", "cleanup_output.json")
 
@@ -59,35 +60,43 @@ for i, sub in enumerate(subs["value"], start=1):
                 break
 
     if not auditlog_instance_id:
-        print("⚠️   No Audit Log Management instance found. Skipping.")
+        print("⚠️ No Audit Log Management instance found. Skipping.")
         continue
 
     # List all bindings for this instance
     bindings = run_btp(["list", "services/binding", "--subaccount", sub_id])
-    auditlog_bindings = [b for b in bindings if b.get("service_instance_id") == auditlog_instance_id]
+    auditlog_bindings = [
+        b for b in bindings
+        if b.get("service_instance_id") == auditlog_instance_id
+        # Only get the bindings which follows the naming convention
+        and b.get("name", "").startswith(AUDITLOG_SERVICE_BINDING_PREFIX)
+    ]
 
     if len(auditlog_bindings) <= 1:
         print("ℹ️    Only one or no binding found. Nothing to delete.")
         continue
 
-    # Sort bindings by timestamp in name
-    def extract_timestamp(name):
+    # Sort by created_at property
+    def parse_created_at(binding):
+        ts = binding.get("created_at")
         try:
-            return datetime.strptime(name.split("-")[-1], "%Y%m%d%H%M%S")
+            return datetime.fromisoformat(ts.replace("Z", "+00:00")) if ts else datetime.min
         except ValueError:
             return datetime.min
 
-    auditlog_bindings.sort(key=lambda b: extract_timestamp(b["name"]), reverse=True)
+    auditlog_bindings.sort(key=parse_created_at, reverse=True)
     newest = auditlog_bindings[0]
     old_bindings = auditlog_bindings[1:]
 
-    print(f"✅ Keeping newest binding: {newest['name']}")
+    print(f"✅ Keeping newest binding: {newest['name']} (created_at: {newest.get('created_at')})")
 
     deleted = []
     for old in old_bindings:
-        print(f"🗑️ Deleting old binding: {old['name']}")
-        # Non-interactively confirm deletion
-        run_btp(["delete", "services/binding", "--subaccount", sub_id, "--id", old["id"], "--confirm"])
+        print(f"🗑️  Deleting old binding: {old['name']} (created_at: {old.get('created_at')})")
+        run_btp(["delete", "services/binding", "--subaccount", sub_id, "--id", old["id"]
+                 # Non-interactively confirm deletion
+                 , "--confirm"
+                 ])
         deleted.append(old["name"])
 
     output["subaccounts"].append({

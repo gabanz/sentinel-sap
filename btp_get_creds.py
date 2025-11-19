@@ -16,9 +16,7 @@ BTP_CLI_PATH = os.getenv("BTP_CLI_PATH")
 FILE_PATH = os.getenv("FILE_PATH", "output.json")
 
 # Define boilterplate output template
-output = {
-    "subaccounts": []
-}
+output = {"subaccounts": []}
 
 # Helper function to run BTP CLI
 def run_btp(args):

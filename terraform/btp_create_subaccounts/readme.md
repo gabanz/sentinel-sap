@@ -28,15 +28,6 @@ It automates the creation of **multiple SAP BTP subaccounts** and ensures that t
 
 Add a `terraform.tfvars.json` which includes the following information:
 
-| Variable                  | Description                          |
-|---------------------------|--------------------------------------|
-| `globalaccount_subdomain`| Global account subdomain            |
-| `btp_username`           | SAP BTP username                   |
-| `btp_password`           | SAP BTP password                   |
-| `subaccount_count`       | Number of subaccounts to create    |
-
-Example:
-
 ```json
 {
   "globalaccount_subdomain": "my-global-account",
@@ -52,29 +43,41 @@ Example:
 
 Initialize Terraform:
 
-```Shell
+```shell
 terraform init
 ```
 
 Review the plan:
 
-```Shell
+```shell
 terraform plan -out plan.out
 ```
 
 Apply the configuration:
 
-```Shell
+```shell
 terraform apply plan.out
+```
+
+Delete the resources if no longer needed:
+
+```shell
+terraform destroy
 ```
 
 ---
 
 ## ✅ Output Format
 
+To view the output in JSON:
+
+```shell
+terraform output -json auditlog_details | jq .
+```
+
 The output schema is structured like this:
 
-```JSON
+```json
 {
   "subaccounts": [
     {
@@ -98,16 +101,10 @@ The output schema is structured like this:
 }
 ```
 
-To view the output in JSON:
-
-```Shell
-terraform output -json auditlog_details | jq .
-```
-
 ---
 
 ## ✅ Notes
 
-Credentials are marked as sensitive in Terraform.
-Ensure you have proper permissions to create subaccounts, service instances, and bindings.
-Subaccount names and subdomains are generated dynamically based on subaccount_count.
+- Credentials are marked as sensitive in Terraform.
+- Ensure you have proper permissions to create subaccounts, service instances, and bindings.
+- Subaccount names and subdomains are generated dynamically based on subaccount_count.

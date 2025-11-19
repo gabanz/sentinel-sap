@@ -13,12 +13,10 @@ BTP_PASSWORD = os.getenv("BTP_PASSWORD")
 BTP_LOGIN_URL = "https://cli.btp.cloud.sap"
 AUDITLOG_SERVICE_OFFERING_ID = "d25840ed-e607-43cc-8dea-5c5e25ce6135"
 BTP_CLI_PATH = os.getenv("BTP_CLI_PATH")
-FILE_PATH = os.getenv("FILE_PATH")
+FILE_PATH = os.getenv("FILE_PATH", "output.json")
 
 # Define boilterplate output template
-output = {
-    "subaccounts": []
-}
+output = {"subaccounts": []}
 
 # Helper function to run BTP CLI
 def run_btp(args):
@@ -38,15 +36,16 @@ def run_btp(args):
         return {}
 
 # Login to BTP CLI
+print("🔐 Logging into BTP...")
 login = run_btp(["login", "--user", BTP_USERNAME, "--password", BTP_PASSWORD, "--subdomain", GLOBAL_ACCOUNT_SUBDOMAIN, "--url", BTP_LOGIN_URL])
 
 # List Sub-accounts
 print("📋 Fetching subaccounts...")
-subaccounts_data = run_btp(["list", "accounts/subaccount", "--global-account", GLOBAL_ACCOUNT_SUBDOMAIN])
-if not subaccounts_data or "value" not in subaccounts_data:
+subs = run_btp(["list", "accounts/subaccount", "--global-account", GLOBAL_ACCOUNT_SUBDOMAIN])
+if not subs or "value" not in subs:
     raise SystemExit("❌ Failed to list subaccounts. Check your login or permissions.")
 
-for i, sub in enumerate(subaccounts_data["value"], start=1):
+for i, sub in enumerate(subs["value"], start=1):
     sub_id = sub["guid"]
     sub_name = sub.get("displayName", f"sub{i}")
     sub_domain = sub.get("subdomain", f"sub{i}")
@@ -77,6 +76,10 @@ for i, sub in enumerate(subaccounts_data["value"], start=1):
             except subprocess.CalledProcessError:
                 continue
 
+    if not auditlog_service_instance_id:
+        print("⚠️ No Audit Log Management instance found. Skipping.")
+        continue
+
     # List service bindings in the service instance
     if auditlog_service_instance_id:
         bindings = run_btp(["list", "services/binding", "--subaccount", sub_id])
@@ -91,9 +94,7 @@ for i, sub in enumerate(subaccounts_data["value"], start=1):
 
     # Output service binding credentials
     if auditlog_service_binding_id:
-        binding_data = run_btp([
-            "get", "services/binding", "--subaccount", sub_id, "--id", auditlog_service_binding_id
-        ])
+        binding_data = run_btp(["get", "services/binding", "--subaccount", sub_id, "--id", auditlog_service_binding_id])
         credentials = binding_data.get("credentials", {})
 
     # Build output
